@@ -1,44 +1,82 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="X-UA-Compatible" content="ie=edge">
-<title>Markmap</title>
-<style>
-* {
-  margin: 0;
-  padding: 0;
-}
-#mindmap {
-  display: block;
-  width: 100vw;
-  height: 100vh;
-}
-</style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.10/dist/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XDR</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+      font-family: sans-serif;
+    }
+    #mindmap {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+    .back {
+      position: fixed;
+      top: 14px;
+      left: 18px;
+      z-index: 10;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      opacity: 0.55;
+    }
+    .back:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .markmap-dark {
+      --markmap-text-color: #f1f5f9;
+      --markmap-code-bg: rgba(255, 255, 255, 0.14);
+      --markmap-code-color: #f1f5f9;
+    }
+    .markmap-foreign, .markmap-foreign strong, .markmap-foreign p {
+      color: #f1f5f9;
+    }
+    .markmap-foreign a {
+      color: #7dd3fc;
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.10/dist/style.css">
 </head>
-<body>
-<svg id="mindmap"></svg>
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.10/dist/browser/index.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.10/dist/index.js"></script><script>(r => {
-              setTimeout(r);
-            })(function renderToolbar() {
-  const {
-    markmap,
-    mm
-  } = window;
-  const {
-    el
-  } = markmap.Toolbar.create(mm);
-  el.setAttribute('style', 'position:absolute;bottom:20px;right:20px');
-  document.body.append(el);
-})</script><script>((getMarkmap, getOptions, root2, jsonOptions) => {
-              const markmap = getMarkmap();
-              window.mm = markmap.Markmap.create(
-                "svg#mindmap",
-                (getOptions || markmap.deriveOptions)(jsonOptions),
-                root2
-              );
-            })(() => window.markmap,null,{"content":"XDR (Extended Detection and Response)","children":[{"content":"Microsoft 365 Defender","children":[{"content":"Microsoft Defender for Identity","children":[],"payload":{"tag":"li","lines":"2,3"}},{"content":"Microsoft Defender for Office 365","children":[],"payload":{"tag":"li","lines":"3,4"}},{"content":"Microsoft Defender for Endpoints","children":[],"payload":{"tag":"li","lines":"4,5"}},{"content":"Microsoft Cloud App Security","children":[],"payload":{"tag":"li","lines":"5,6"}}],"payload":{"tag":"h2","lines":"1,2"}},{"content":"Azure Defender (CNAPP)","children":[{"content":"\n<p data-lines=\"7,8\">CSPM (Cloud Security Posture Management)</p>","children":[{"content":"\n<img src=\"https://raw.githubusercontent.com/Aamir-Ameen/mindmap/fd8ec829affc74fbd65dfb0db5e6d5f598f6fa57/cspm.png\" width=\"150\">","children":[],"payload":{"tag":"li","lines":"8,14"}}],"payload":{"tag":"li","lines":"7,14"}},{"content":"\n<p data-lines=\"14,15\">CWP (Cloud Workload Protection)</p>","children":[{"content":"Azure Defender for Servers","children":[{"content":"\n<img src=\"https://raw.githubusercontent.com/Aamir-Ameen/mindmap/fd8ec829affc74fbd65dfb0db5e6d5f598f6fa57/Server.png\" width=\"150\">","children":[],"payload":{"tag":"li","lines":"16,17"}}],"payload":{"tag":"li","lines":"15,17"}},{"content":"Azure Defender for App Service","children":[],"payload":{"tag":"li","lines":"17,18"}},{"content":"Azure Defender for Storage","children":[],"payload":{"tag":"li","lines":"18,19"}},{"content":"Azure Defender for SQL","children":[],"payload":{"tag":"li","lines":"19,20"}},{"content":"Azure Defender for Kubernetes","children":[],"payload":{"tag":"li","lines":"20,21"}},{"content":"Azure Defender for Resource Manager","children":[],"payload":{"tag":"li","lines":"21,22"}},{"content":"Azure Defender for IoT","children":[],"payload":{"tag":"li","lines":"22,25"}}],"payload":{"tag":"li","lines":"14,25"}},{"content":"\n<p data-lines=\"25,26\">DevSecOps</p>","children":[],"payload":{"tag":"li","lines":"25,26"}}],"payload":{"tag":"h2","lines":"6,7"}}],"payload":{"tag":"h1","lines":"0,1"}},{})</script>
+<body class="markmap-dark">
+  <a class="back" href="index.html">← dashboard</a>
+  <svg id="mindmap"></svg>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.10/dist/browser/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.10/dist/index.js"></script>
+  <script>
+    (function () {
+      const { Markmap, Toolbar, deriveOptions } = window.markmap;
+      const root = {"content": "XDR (Extended Detection and Response)", "children": [{"content": "Microsoft 365 Defender", "children": [{"content": "Microsoft Defender for Identity", "children": [], "payload": {"tag": "li", "lines": "2,3"}}, {"content": "Microsoft Defender for Office 365", "children": [], "payload": {"tag": "li", "lines": "3,4"}}, {"content": "Microsoft Defender for Endpoints", "children": [], "payload": {"tag": "li", "lines": "4,5"}}, {"content": "Microsoft Cloud App Security", "children": [], "payload": {"tag": "li", "lines": "5,6"}}], "payload": {"tag": "h2", "lines": "1,2"}}, {"content": "Azure Defender (CNAPP)", "children": [{"content": "\n<p data-lines=\"7,8\">CSPM (Cloud Security Posture Management)<\/p>", "children": [{"content": "\n<img src=\"https://raw.githubusercontent.com/Aamir-Ameen/mindmap/fd8ec829affc74fbd65dfb0db5e6d5f598f6fa57/cspm.png\" width=\"150\">", "children": [], "payload": {"tag": "li", "lines": "8,14"}}], "payload": {"tag": "li", "lines": "7,14"}}, {"content": "\n<p data-lines=\"14,15\">CWP (Cloud Workload Protection)<\/p>", "children": [{"content": "Azure Defender for Servers", "children": [{"content": "\n<img src=\"https://raw.githubusercontent.com/Aamir-Ameen/mindmap/fd8ec829affc74fbd65dfb0db5e6d5f598f6fa57/Server.png\" width=\"150\">", "children": [], "payload": {"tag": "li", "lines": "16,17"}}], "payload": {"tag": "li", "lines": "15,17"}}, {"content": "Azure Defender for App Service", "children": [], "payload": {"tag": "li", "lines": "17,18"}}, {"content": "Azure Defender for Storage", "children": [], "payload": {"tag": "li", "lines": "18,19"}}, {"content": "Azure Defender for SQL", "children": [], "payload": {"tag": "li", "lines": "19,20"}}, {"content": "Azure Defender for Kubernetes", "children": [], "payload": {"tag": "li", "lines": "20,21"}}, {"content": "Azure Defender for Resource Manager", "children": [], "payload": {"tag": "li", "lines": "21,22"}}, {"content": "Azure Defender for IoT", "children": [], "payload": {"tag": "li", "lines": "22,25"}}], "payload": {"tag": "li", "lines": "14,25"}}, {"content": "\n<p data-lines=\"25,26\">DevSecOps<\/p>", "children": [], "payload": {"tag": "li", "lines": "25,26"}}], "payload": {"tag": "h2", "lines": "6,7"}}], "payload": {"tag": "h1", "lines": "0,1"}};
+      const jsonOptions = {};
+      const options = Object.assign(
+        { colorFreezeLevel: 2, maxWidth: 320, duration: 0 },
+        deriveOptions ? deriveOptions(jsonOptions || {}) : {}
+      );
+      options.duration = 0;
+
+      const mm = Markmap.create('svg#mindmap', options, root);
+      window.mm = mm;
+      requestAnimationFrame(() => mm.fit());
+      window.addEventListener('resize', () => mm.fit());
+
+      setTimeout(() => {
+        mm.setOptions({ duration: 300 });
+      }, 150);
+
+      const { el } = Toolbar.create(mm);
+      el.setAttribute('style', 'position:fixed;bottom:16px;right:16px');
+      document.body.append(el);
+    })();
+  </script>
 </body>
 </html>
