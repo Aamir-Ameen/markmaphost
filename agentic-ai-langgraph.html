@@ -1,178 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agentic AI using LangGraph — Markmap</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agentic AI — LangGraph</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --fg: #e2e8f0;
-      --panel: rgba(30, 41, 59, 0.9);
-      --border: rgba(148, 163, 184, 0.25);
-      --btn-hover: rgba(51, 65, 85, 0.95);
-      --accent: #38bdf8;
-      --muted: #94a3b8;
-    }
-    body.light {
-      --bg: #f8fafc;
-      --fg: #0f172a;
-      --panel: rgba(255, 255, 255, 0.94);
-      --border: rgba(15, 23, 42, 0.14);
-      --btn-hover: rgba(226, 232, 240, 0.95);
-      --accent: #0284c7;
-      --muted: #475569;
-    }
-    * { box-sizing: border-box; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg);
-      color: var(--fg);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #000;
+      color: #fff;
+      font-family: sans-serif;
     }
-    #markmap {
+    #mindmap {
+      display: block;
       width: 100vw;
       height: 100vh;
-      display: block;
     }
-    .markmap-foreign { color: var(--fg); }
-    .markmap-foreign strong { color: var(--fg); font-weight: 700; }
-    .markmap-foreign code {
-      background: rgba(148, 163, 184, 0.22);
-      padding: 1px 4px;
-      border-radius: 4px;
-      font-size: 0.9em;
-    }
-    .markmap-dark {
-      --markmap-text-color: #e2e8f0;
-      --markmap-code-bg: rgba(148, 163, 184, 0.22);
-      --markmap-code-color: #e2e8f0;
-    }
-    body.light .markmap-dark {
-      --markmap-text-color: #0f172a;
-      --markmap-code-bg: rgba(15, 23, 42, 0.08);
-      --markmap-code-color: #0f172a;
-    }
-    .toolbar {
+    .back {
       position: fixed;
       top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
+      left: 18px;
       z-index: 10;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
-      max-width: calc(100vw - 24px);
-      overflow-x: auto;
-    }
-    .title {
+      color: #fff;
+      text-decoration: none;
       font-size: 13px;
-      font-weight: 600;
-      margin-right: 6px;
-      white-space: nowrap;
-      color: var(--fg);
+      opacity: 0.55;
     }
-    button {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--fg);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s ease, border-color 0.15s ease;
+    .back:hover {
+      opacity: 1;
+      text-decoration: underline;
     }
-    button:hover {
-      background: var(--btn-hover);
-      border-color: var(--accent);
+    .markmap-dark {
+      --markmap-text-color: #f1f5f9;
+      --markmap-code-bg: rgba(255, 255, 255, 0.14);
+      --markmap-code-color: #f1f5f9;
     }
-    input.search {
-      width: 155px;
-      padding: 5px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--fg);
-      font-size: 12px;
-      outline: none;
-    }
-    input.search:focus { border-color: var(--accent); }
-    input.search::placeholder { color: var(--muted); }
-    .hint {
-      position: fixed;
-      bottom: 12px;
-      right: 16px;
-      font-size: 11px;
-      color: var(--muted);
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 8px;
-      backdrop-filter: blur(8px);
-      pointer-events: none;
-    }
-    .search-hit {
-      outline: 2px solid var(--accent);
-      background: rgba(56, 189, 248, 0.25);
-      border-radius: 4px;
-      padding: 0 2px;
-    }
-    .error-banner {
-      position: fixed;
-      inset: 70px 20px auto 20px;
-      padding: 12px 16px;
-      background: #7f1d1d;
-      color: #fef2f2;
-      border-radius: 10px;
-      font-size: 13px;
-      display: none;
-      z-index: 20;
+    .markmap-foreign, .markmap-foreign strong {
+      color: #f1f5f9;
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <script src="https://cdn.jsdelivr.net/npm/markmap-lib@0.18"></script>
-  <script src="https://cdn.jsdelivr.net/npm/markmap-view@0.18"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.10/dist/style.css">
 </head>
 <body class="markmap-dark">
-  <div class="toolbar">
-    <a href="index.html" style="color:var(--fg);text-decoration:none;border:1px solid var(--border);padding:5px 10px;border-radius:8px;font-size:12px;white-space:nowrap;" title="Back to Markmap Hub">← Hub</a>
-    <span class="title">Agentic AI — LangGraph</span>
-    <button id="btn-expand" title="Expand all nodes">Expand All</button>
-    <button id="btn-lvl2" title="Collapse to main sections">Level 2</button>
-    <button id="btn-lvl3" title="Collapse to subsections">Level 3</button>
-    <button id="btn-fit" title="Fit mind map to screen">Fit</button>
-    <input class="search" id="search-box" type="search" placeholder="Search nodes..." />
-    <button id="btn-theme" title="Toggle light/dark mode">Light</button>
-    <button id="btn-dl" title="Download Markdown source">.md</button>
-  </div>
-  <div id="err" class="error-banner"></div>
-  <svg id="markmap"></svg>
-  <div class="hint">Scroll to zoom • Drag to pan • Click circle to expand/collapse</div>
-
+  <a class="back" href="index.html">← dashboard</a>
+  <svg id="mindmap"></svg>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markmap-lib@0.18/dist/browser/index.iife.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.10/dist/browser/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.10/dist/index.js"></script>
   <script>
     const MARKDOWN_SOURCE = "---\nmarkmap:\n  colorFreezeLevel: 2\n  initialExpandLevel: 2\n  maxWidth: 320\n---\n\n# Agentic AI using LangGraph\n\n## 1. Foundations & Agentic AI *(Introduction)*\n### Learning Roadmap *(from diagram)*\n- Foundations of Agentic AI\n- AI Agents\n- LangGraph Fundamentals\n- Agentic RAG\n- Advanced LangGraph\n- Productionization\n\n### Generative AI vs. Traditional AI\n- **Traditional AI**: Finds patterns to classify or predict (spam detection, X-ray diagnosis, temp/stock regression)\n- **Generative AI**: Learns data distribution to create new samples\n  - Text & LLM Chatbots: ChatGPT, Gemini, Claude, Grok\n  - Image Generation: DALL·E, Midjourney (diffusion)\n  - Code Generation: Code Llama\n  - Text-to-Speech (TTS): ElevenLabs\n  - Video Generation: Sora, Runway\n- **Common Applications**: Creative/business writing, software debugging & autocomplete, customer support (Ola, Uber, Zomato, Swiggy), education, design & ads\n\n### 4-Stage Evolution *(HR Backend Engineer Hiring Scenario)*\n- **Hiring Task Breakdown**: 1) Draft JD → 2) Post on platforms → 3) Shortlist resumes → 4) Conduct interviews → 5) Offer letter & onboarding\n- **Stage 1: Simple LLM Chatbot**\n  - Helps draft JD, emails, question bank, and generic screening advice\n  - *4 Problems*: Reactive (not proactive), No memory/context, Generic advice (no company DNA), Cannot take actions\n- **Stage 2: RAG-Based Chatbot** *(adds company knowledge base)*\n  - Docs: Past JDs & variations, Hiring Strategy/Playbook (platforms, salary bands, shortlisting pointers, question bank), Onboarding templates/policies\n  - Fixes generic advice; *still* reactive, stateless, and cannot act\n- **Stage 3: Tool-Augmented Chatbot** *(adds action APIs)*\n  - Tools: LinkedIn API, Resume Parser (PDF), Calendar API, Mail API, HRMS\n  - Posts JDs, parses resumes, checks calendar, sends emails, triggers onboarding\n  - *Still* reactive, lacks memory, doesn't adapt autonomously\n- **Stage 4: Agentic AI Chatbot**\n  - Understands end goal, plans & executes proactively, monitors applicants, adjusts strategy, escalates only for approvals\n- **Gen AI vs. Agentic AI**\n  - Content creation vs. Goal achievement\n  - Reactive vs. Proactive\n  - Capability (building block) vs. Behavior (uses LLMs + tools + planning + reasoning + memory)\n\n### 6 Key Characteristics of Agentic AI\n- **1. Autonomy** *(acts & decides independently)*\n  - Proactive vs. Reactive monitoring\n  - Shows up in: Execution, Decision-Making (resume scoring), Tool Usage\n  - *Dangers if unchecked*: Unauthorized/wrong job offers, biased shortlisting (age/nationality), uncontrolled ad spend\n  - *Controls*: Scope of permissions, Human-in-the-Loop checkpoints, Override controls (pause/stop), Guardrails & policies\n- **2. Goal Orientation** *(compass for autonomy)*\n  - Independent goals vs. Goals with constraints (location, remote, budget)\n  - Stored in core memory: main goal, constraints, status, creation time & sub-task progress\n  - Supports **mid-way goal changes** (e.g., pivot from full-time backend engineer → freelancer)\n- **3. Planning** *(breaks goal into ordered path)*\n  - Iterative **Planning ↔ Execution** loop (re-plans if a step fails)\n  - *Planning as a Search Problem (3 steps)*\n    - 1) Generate multiple candidate plans (e.g., Job boards vs. Referrals/Agency)\n    - 2) Evaluate by: Efficiency, Tool availability, Cost, Risk, Constraint alignment\n    - 3) Select best plan (Human-in-the-Loop input or pre-programmed policy)\n- **4. Reasoning** *(interprets, concludes, decides)*\n  - *During Planning*: Goal decomposition, Tool selection, Resource/dependency/risk estimation\n  - *During Execution*: Decision-making, HITL judgment (act vs. ask), Error handling (retry/escalate/fallback)\n- **5. Adaptability** *(modifies plan when blocked)*\n  - Triggered by: Tool/system failures (e.g., Calendar API down), External environment feedback (low applicants), Mid-way goal changes\n- **6. Context Awareness** *(retains & uses info across days)*\n  - Retains: Original goal, Progress & chat history, Environment state, Tool responses, User preferences, Policies & guardrails\n  - Implemented via **Short-Term Memory** (session) and **Long-Term Memory** (cross-session + state tracking)\n\n### 5 Core Components\n- **Brain** *(LLM backbone)*: Selects tools, understands & generates language\n- **Orchestrator** *(nervous system / project manager — LangGraph, CrewAI, AutoGen)*: Task sequencing, conditional routing, retry logic, looping, delegation\n- **Tools** *(hands & legs)*: External APIs/DBs/email + RAG knowledge bases\n- **Memory**: Short-term, Long-term, State tracking\n- **Supervisor** *(Human-in-the-Loop)*: High-risk approvals, guardrails, edge-case escalations\n\n---\n\n## 2. Why LangGraph & Core Concepts *(LangGraph)*\n### LangChain Overview & Limits\n- **Strengths**: Unified LLM wrappers, prompt templates, chains, document loaders, vector stores, tools; ideal for **linear pipelines** (prompt chaining, summarizers, basic RAG)\n- **Struggles**: Non-linear loops, conditional branching, pausing for external events, shared state → forces messy Python **glue code** (`while`, `if/else`)\n\n### Workflow vs. Autonomous Agent *(Anthropic)*\n- **Workflow**: LLMs & tools orchestrated through **predefined developer code paths**\n- **Agent**: LLM **dynamically directs** its own process and tool usage\n- *Automated Hiring Flowchart (from diagram)*\n  - `START` → Hiring request → Create JD → JD Approved? (*No* → Create JD) → Post JD\n  - Wait 7 days → Monitor Applications → Enough Applications? (*No* → Modify JD → Wait 48 hrs → Monitor)\n  - *Yes* → Shortlist → Schedule → Conduct Interview → Selected? (*No* → Regret Email)\n  - *Yes* → Send offer letter → Accepted? (*No* → Renegotiate → Send offer letter; *Yes* → Onboarding → `END`)\n\n### 7 Challenges LangGraph Solves vs. LangChain\n- *(Note: intro mentions 8; notes detail 7)*\n- **1. Control Flow Complexity**: Graph (Nodes + Edges) handles loops, branches & jumps natively — **zero glue code**\n- **2. Handling State**: Centralized, shared, mutable **State** (`TypedDict` / `Pydantic`) vs. stateless chains\n- **3. Event-Driven Execution**: Pause for days waiting for external triggers & resume via **checkpointers** (vs. uninterrupted sequential only)\n- **4. Fault Tolerance**: Small (node-level API failure) → **Retry logic**; Big (server/container crash) → **Resume from checkpoint**\n- **5. Human-in-the-Loop (HITL)**: Async pause for minutes/hours/days (video-game save state) without holding scripts open\n- **6. Nested Workflows / Subgraphs**: Encapsulate multi-step workflows (e.g., *Conduct Interviews*) as a single node\n- **7. Observability & Debugging**: Eliminates hidden glue code so **LangSmith** traces the entire execution & decision path\n\n### When to Use Which\n- **LangChain**: Simple, linear workflows + reusable node building blocks (keep learning it!)\n- **LangGraph**: Complex, non-linear, stateful, HITL, multi-agent, event-driven orchestration\n\n### 5 Foundational LLM Workflow Patterns\n- **Prompt Chaining** *(known subtasks)*: Sequential LLM calls + validation checks (e.g., Topic → Outline → Report ≤ 5,000 words)\n- **Routing** *(known subtasks)*: Router LLM classifies & sends to specialist (Refund / Tech / Sales)\n- **Parallelization** *(known subtasks)*: Concurrent predefined checks → Aggregator (YouTube moderation: Guidelines / Misinfo / Sexual content)\n- **Orchestrator–Worker** *(dynamic subtasks)*: Runtime task assignment → Aggregator (Research: Google Scholar vs. Google News)\n- **Evaluator–Optimizer** *(iterative loop)*: Generator drafts → Evaluator critiques → revise until accepted (blog/email drafting)\n\n### LangGraph Primitives & Execution Model\n- **Graph, Nodes, Edges**\n  - **Nodes**: Python functions (*what to do*)\n  - **Edges**: Control flow (*when & where next*) — Sequential, Parallel, Conditional, Looping\n- **State**: Shared, mutable key–value memory (`TypedDict` or `Pydantic`), e.g., UPSC essay scores\n- **Reducers**: Control how updates apply to State keys (default **overwrite** vs. **merge/append**)\n  - Overwrite ok for math (`result = 11 → 22`); hurts chat history & multi-draft essay tracking\n  - Essential for parallel writes to the same key\n- **Pregel-Inspired Execution Model**\n  - 1) Graph Definition (state, nodes, edges) → 2) `compile()` → 3) `invoke(initial_state)`\n  - Activate node → partial update → **message passing** along edges\n  - Runs in **supersteps** (1 node sequentially or multiple nodes in parallel)\n\n---\n\n## 3. Building Workflows *(Workflows)*\n### Environment Setup\n- Folder `langgraph-tutorials` + `venv` (`myenv`)\n- Packages: `langgraph`, `langchain`, `langchain-openai`, `python-dotenv`\n- **Jupyter Notebook** (`ipykernel`): Enables built-in visual graph rendering (not in plain `.py`)\n\n### Sequential Workflows\n- **4-Step Coding Pattern**: Define `StateGraph(State)` & nodes → Add edges (`START` / `END`) → `compile()` → `invoke()`\n- **Workflow 1: BMI Calculator** *(non-LLM syntax focus)*\n  - `START` → `calculate_bmi` → `END` (extended with `label_bmi` → `category`)\n- **Workflow 2: Simple LLM QA**\n  - `START` → `llm_qa` (`ChatOpenAI`) → `END`\n- **Workflow 3: Prompt Chaining (Blog Generator)**\n  - `START` → `create_outline` → `create_blog` → `END`\n  - *Advantage over LangChain*: `final_state` retains `title`, `outline`, AND `content`\n  - *Homework*: Add 3rd node `evaluate` returning an integer score\n\n### Parallel Workflows\n- **Workflow 1: Batsman Analytics** *(non-LLM)*\n  - `START` fans out to `calculate_sr`, `calculate_bpb`, `calculate_boundary_percent` → fans in to `summary` → `END`\n  - **Critical Rule — Partial State Updates**: Return `{'sr': sr}`, NOT full `state` (avoids concurrent-write conflict); best practice everywhere\n- **Workflow 2: UPSC Essay Evaluator** *(LLM + Pydantic + Reducer)*\n  - `START` → `evaluate_language` / `evaluate_analysis` / `evaluate_thought` → `final_evaluation` → `END`\n  - Structured output: `EvaluationSchema(feedback: str, score: int [0–10])` via `with_structured_output()`\n  - Reducer: `individual_scores: Annotated[list[int], operator.add]` — return `[output.score]` as a list!\n\n### Conditional Workflows\n- Branches visually like parallel, but executes **only ONE path** (`if/elif/else`)\n- **Workflow 1: Quadratic Equation Solver** *(non-LLM + handwritten diagram)*\n  - `START` → `show_equation` (`ax² + bx + c`) → `calculate_discriminant` (`b² - 4ac`)\n  - Routing helper `check_condition` via `add_conditional_edges()` *(dotted arrows)*:\n    - `d > 0` → `real_roots`\n    - `d == 0` → `repeated_roots`\n    - `d < 0` → `no_real_roots`\n  - *(Note: `Command` API is an alternative for dynamic routing later)*\n- **Workflow 2: Customer Review Reply** *(LLM + 2 Pydantic schemas)*\n  - `START` → `find_sentiment` (`SentimentSchema`: `positive` | `negative`) → `check_sentiment`\n  - Positive → `positive_response` → `END`\n  - Negative → `run_diagnosis` (`DiagnosisSchema`: `issue_type`, `tone`, `urgency`, `.model_dump()`) → `negative_response` → `END`\n\n### Iterative / Looping Workflows *(X/Twitter Post Generator)*\n- **Flow**: `START` → `generate` → `evaluate` → `route_evaluation`\n  - `approved` OR `iteration >= max_iteration` → `END` *(production: add HITL before posting)*\n  - `needs_improvement` → `optimize` (increments `iteration`) → loops back to `evaluate`\n- **Model Specialization**: Creative writer (Generator), strict rubric critic (Evaluator, `gpt-4o-mini` + `TweetEvaluation`), strong rewriter (Optimizer)\n- **State (`TweetState`)**: `topic`, `tweet`, `evaluation`, `feedback`, `iteration`, `max_iteration` (default 5 — **prevents infinite loops**), plus `tweet_history` & `feedback_history` (`Annotated[list[str], operator.add]`)\n- **Gotchas**: Always wrap reducer additions in `[response]`; strict rubrics/weaker models help exercise multi-iteration loops\n\n---\n\n## 4. Building a Chatbot with Memory *(Chatbot using LangGraph)*\n### Series Roadmap *(Single Evolving Chatbot)*\n- Normal Chatting → RAG → Tool Calling → UI → LangSmith Tracing → Advanced (Memory, Persistence, Checkpointers, HITL, Retries, Fault Tolerance)\n- *Part 1 Goal*: Continuous chat loop that remembers conversation history\n\n### Architecture & State Design\n- Minimal 1-node sequential flow: `START` → `chat_node` → `END`\n- `ChatState`: `messages: Annotated[list[BaseMessage], add_messages]`\n- **Why `list[BaseMessage]`**: Mixes `HumanMessage`, `AIMessage`, `SystemMessage`, `ToolMessage`\n- **Why `add_messages` over `operator.add`**: Built-in reducer optimized specifically for `BaseMessage` lists\n\n### Loop & The Memory Problem\n- `while True:` loop calls `chatbot.invoke({'messages': [HumanMessage(...)]})` fresh every turn (exits on `exit`/`quit`/`bye`)\n- **Why it forgets**: Reaching `END` erases in-flight State → next `invoke()` starts blank\n\n### Solving Memory with Persistence\n- `from langgraph.checkpoint.memory import MemorySaver`\n- Compile with checkpointer: `chatbot = graph.compile(checkpointer=MemorySaver())`\n- Pass session config: `config = {'configurable': {'thread_id': '1'}}` (isolates users/chats)\n- Inspect history anytime: `chatbot.get_state(config=config)`\n- **Storage Comparison**\n  - *No Checkpointer*: Erased at `END` — stateless single-turn\n  - *`MemorySaver` (RAM)*: Fast prototyping — **wiped on restart/kernel reset**\n  - *Database Checkpointer (SQLite/Postgres)*: Survives restarts — production multi-day chats\n- **Unlocks Next**: Fault tolerance, Human-in-the-Loop, Time Travel\n\n---\n\n## 5. Memory Deep Dive *(Memory)*\n### Why LLMs Are Stateless at Inference\n- Equation: **`y = f(x, θ)`**\n  - `θ` (Parameters/weights): Fixed during inference (e.g., 70B+)\n  - `x` (Input tokens): Variable, user-controlled\n  - `y` (Output tokens): Generated solely from `x` and `θ`\n- Sequential calls are independent (`Call 2` never implicitly sees `x1`, `y1`) → **memory must be built externally**\n\n### Quick Mental Model: How GPT Works\n- Traditional Code (explicit rules) → Traditional ML (learn params A, B from data; ~20–200 params)\n- **Neural Networks as Layered Mixers**: Sliders tuned in Training, frozen in Inference; **nonlinearity / activation** prevents collapsing layers\n- **GPT**\n  - **G — Generative**: Text prompt → next **token** prediction\n  - **P — Pre-trained**: Trained on massive web/text corpora by nudging weights toward actual next token\n  - **T — Transformer**: Google (2017) architecture connecting the layers\n\n### Short-Term Memory (STM)\n- **Enabled by 2 LLM properties**:\n  - **Context Window**: Max tokens read at once (camera lens analogy)\n  - **In-Context Learning**: Uses info directly inside the prompt alongside parametric training knowledge\n- **How Chatbots Implement It**: Concatenate `x1 + y1 + x2...` per isolated **conversation** (empty buffer on chat switch to stay short & coherent)\n- **4 Limitations of STM**\n  - **1. Fragile**: In-memory list wiped on crash/switch (*fix: DB persistence by `thread_id`*)\n  - **2. Context Window Limit**: Long chats overflow & hallucinate (*fix: Trimming [blunt], Summarization [intelligent/lossy], or Hybrid Context*)\n  - **3. Thread-Scoped (No Personalization)**: Forgets user preferences in new chats\n  - **4. Learning Never Compounds**: Corrections/lessons stay trapped in one thread (cross-thread reasoning impossible)\n\n### Long-Term Memory (LTM)\n- **2 Core Properties**: Survives beyond a single conversation + **highly selective** (ignores noise)\n- **3 Types of LTM**\n  - **Episodic Memory** *(what happened)*: Past events/outcomes/approvals/failures\n  - **Semantic Memory** *(what is true)*: Stable user, system & task facts *(most common)*\n  - **Procedural Memory** *(how to do things)*: Learned strategies, rules, workflows *(compounds over time)*\n- **4-Step LTM Workflow**\n  - 1) **Creation / Update**: Inspect user/AI/tool outputs, extract candidates, filter noise, tag scope, add/update/ignore\n  - 2) **Storage**: Durable store (SQL, KV, log file, or Vector DB) + metadata/IDs\n  - 3) **Retrieval**: Selective real-time lookup of only relevant subset for current turn\n  - 4) **Injection**: Pull retrieved LTM into STM (prompt context window) before LLM call\n- **3 Engineering Challenges**: Deciding what to save, Real-time selective retrieval, System orchestration complexity\n- **Emerging Tools & Research**: Managed memory layers (**LangMem**, **Mem0**, **Supermemory**); intrinsic-memory architectures (**Google Titans + MIRAS**)\n\n---\n\n## 6. Model Context Protocol *(MCP - Model Context Protocol)*\n### Real-World Demo *(The Trailer — CampusX AI Newsletter)*\n- 9-section newsletter blueprint automated in 3 stages: **Research → Edit → Design**\n- **Claude Desktop** orchestrating ~6–7+ MCP tools (Web Search, Drive, Gmail, Calendar, arXiv, Filesystem, GitHub, Notion, Product Hunt, X, Canva)\n- **3-Prompt Pipeline**: 1) Research (Drive + Gmail + 5 parallel branches → MD files) → 2) Edit (assemble template) → 3) Design (HTML email + plain-text fallback)\n- **Value**: Single JSON config (`claude_desktop_config.json`), no custom API wrapper code\n\n### The Why: From ChatGPT to `M + N`\n- **ChatGPT Launch** (Nov 30, 2022: 1M users in 5 days, 100M in 2 months) → natural-language partner\n- **3 Adoption Waves**: 1) Pure Wonder → 2) Professional Productivity → 3) API Revolution (Copilot, Workspace AI, Cursor, Perplexity)\n- **Fragmentation & Context Problem**: Isolated AI tools (Slack/Notion/VS Code/Teams); scattered context (2FA task across Jira, Git, MySQL, Drive, Slack)\n- **First Attempt — Function Calling / Tools**: Enabled actions, but hit **`N × M` Integration Problem** (e.g., 3 bots × 20 tools = 60 custom integrations)\n  - *4 Headaches*: Development nightmare, Maintenance pain on API updates, Fragmented security/tokens, High time & cost\n- **MCP Solution**: Standard Client–Server protocol + Anthropic SDKs; server handles logic, auth, rate limits, formatting, errors\n- **4 Benefits**: **`M × N` → `M + N`**, zero client maintenance, lower cost/time, centralized JSON config security\n- **Network Effect (Flywheel)**: More MCP clients (Claude, Cursor, Windsurf, Perplexity) → more official servers (GitHub, Slack, Drive) → ecosystem standard\n\n### Core Architecture *(Host / Client / Server)*\n- **Host**: AI app UI + LLM (Claude Desktop, Cursor, custom agent)\n- **MCP Client**: Internal protocol helper (**1:1 dedicated Client per Server** — phone + SIM cards analogy)\n- **Server**: External tool/data service (Local or Remote)\n- **Benefits**: Decoupling/fault isolation, Parallel execution, Easy scalability\n\n### 3 Primitives & Standard Operations\n- **Tools** *(dynamic actions)*: `tools/list`, `tools/call`\n- **Resources** *(static/readable data, e.g., README, DB schema)*: `resources/list`, `resources/read`, `resources/subscribe`, `resources/unsubscribe`\n- **Prompts** *(server-provided templates, e.g., `issue_report_prompt`)*: `prompts/list`, `prompts/get`\n\n### Data Layer — JSON-RPC 2.0\n- Lightweight RPC format: `jsonrpc: \"2.0\"`, `method`, `params`, `id` → `result` or `error` (e.g., `-32601`)\n- Supports: **Batching** (array of requests), **Notifications** (no `id`, fire-and-forget server→client updates), validation errors\n- **Why over REST**: Lightweight, bidirectional, transport-agnostic, batching, async notifications\n\n### Transport Layer *(Local vs. Remote)*\n- **Local Servers — `STDIO`**: Host spawns server as subprocess; writes JSON-RPC to `stdin`, reads `stdout`\n  - Benefits: Ultra-low latency, no exposed network ports, universal language support\n- **Remote Servers — `HTTP + SSE`**: `HTTP POST` (with standard auth) + Server-Sent Events streaming for incremental/long-running updates\n- **Decoupled Design**: Identical JSON-RPC 2.0 Data Layer across `STDIO`, `HTTP + SSE`, or future transports (e.g., WebSockets)\n";
-
     (function () {
-      const errEl = document.getElementById('err');
-      if (!window.markmap || !window.markmap.Transformer || !window.markmap.Markmap) {
-        errEl.style.display = 'block';
-        errEl.textContent = 'Could not load Markmap libraries from jsDelivr CDN. Check your internet connection and reload this file.';
-        return;
-      }
-
-      const { Transformer, Markmap, deriveOptions, loadCSS, loadJS } = window.markmap;
+      const { Transformer, Markmap, Toolbar, deriveOptions, loadCSS, loadJS } = window.markmap;
       const transformer = new Transformer();
       const { root, features, frontmatter } = transformer.transform(MARKDOWN_SOURCE);
       const assets = transformer.getUsedAssets(features);
@@ -181,114 +63,13 @@
 
       const options = deriveOptions
         ? deriveOptions((frontmatter && frontmatter.markmap) || {})
-        : { colorFreezeLevel: 2, maxWidth: 320 };
-      options.colorFreezeLevel = options.colorFreezeLevel || 2;
-      options.initialExpandLevel = 2;
-      options.maxWidth = options.maxWidth || 320;
+        : { colorFreezeLevel: 2, initialExpandLevel: 2, maxWidth: 320 };
+      const mm = Markmap.create('svg#mindmap', options, root);
+      window.mm = mm;
 
-      const svg = document.getElementById('markmap');
-      const mm = Markmap.create(svg, options, root);
-
-      function setFoldLevel(node, maxDepth, depth = 1) {
-        node.payload = node.payload || {};
-        node.payload.fold = depth >= maxDepth ? 1 : 0;
-        if (node.children) {
-          node.children.forEach((child) => setFoldLevel(child, maxDepth, depth + 1));
-        }
-      }
-
-      function expandAll(node) {
-        node.payload = node.payload || {};
-        node.payload.fold = 0;
-        if (node.children) node.children.forEach(expandAll);
-      }
-
-      function rerenderAndFit() {
-        mm.setData(root);
-        setTimeout(() => mm.fit(), 90);
-      }
-
-      document.getElementById('btn-expand').addEventListener('click', () => {
-        expandAll(root);
-        rerenderAndFit();
-      });
-      document.getElementById('btn-lvl2').addEventListener('click', () => {
-        setFoldLevel(root, 2, 1);
-        rerenderAndFit();
-      });
-      document.getElementById('btn-lvl3').addEventListener('click', () => {
-        setFoldLevel(root, 3, 1);
-        rerenderAndFit();
-      });
-      document.getElementById('btn-fit').addEventListener('click', () => mm.fit());
-
-      const btnTheme = document.getElementById('btn-theme');
-      if (localStorage.getItem('markmap-hub-theme') === 'light') {
-        document.body.classList.add('light');
-        btnTheme.textContent = 'Dark';
-      }
-      btnTheme.addEventListener('click', () => {
-        const isLight = document.body.classList.toggle('light');
-        btnTheme.textContent = isLight ? 'Dark' : 'Light';
-        localStorage.setItem('markmap-hub-theme', isLight ? 'light' : 'dark');
-      });
-
-      document.getElementById('btn-dl').addEventListener('click', () => {
-        const blob = new Blob([MARKDOWN_SOURCE], { type: 'text/markdown;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'agentic_ai_langgraph_markmap.md';
-        a.click();
-        URL.revokeObjectURL(a.href);
-      });
-
-      const searchBox = document.getElementById('search-box');
-      function markMatches(node, q) {
-        const text = (node.content || '').replace(/<[^>]+>/g, '').toLowerCase();
-        let childMatched = false;
-        if (node.children) {
-          for (const child of node.children) {
-            if (markMatches(child, q)) childMatched = true;
-          }
-        }
-        const selfMatched = q && text.includes(q);
-        node.payload = node.payload || {};
-        if (childMatched) node.payload.fold = 0;
-        return Boolean(selfMatched || childMatched);
-      }
-
-      function clearHighlights() {
-        document.querySelectorAll('.search-hit').forEach((el) => el.classList.remove('search-hit'));
-      }
-
-      function applyHighlights(q) {
-        clearHighlights();
-        if (!q) return;
-        document.querySelectorAll('#markmap foreignObject div').forEach((el) => {
-          if ((el.textContent || '').toLowerCase().includes(q)) {
-            el.classList.add('search-hit');
-          }
-        });
-      }
-
-      let timer = null;
-      searchBox.addEventListener('input', () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          const q = searchBox.value.trim().toLowerCase();
-          if (q) {
-            setFoldLevel(root, 1, 1);
-            markMatches(root, q);
-            mm.setData(root);
-            setTimeout(() => {
-              applyHighlights(q);
-              mm.fit();
-            }, 130);
-          } else {
-            clearHighlights();
-          }
-        }, 180);
-      });
+      const { el } = Toolbar.create(mm);
+      el.setAttribute('style', 'position:fixed;bottom:16px;right:16px');
+      document.body.append(el);
     })();
   </script>
 </body>
