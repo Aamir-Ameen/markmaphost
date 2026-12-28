@@ -2,36 +2,42 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>dashboard</title>
   <style>
     body {
-      background-color: black;
-      color: white;
+      background-color: #000;
+      color: #fff;
       font-family: sans-serif;
-      margin: 20px;
-    }
-    .container {
-      display: flex;
-      justify-content: space-between;
-    }
-    .column {
-      width: 30%;
+      margin: 24px;
     }
     h1 {
-      margin-bottom: 40px;
+      margin: 0 0 36px;
+      font-size: 1.8em;
+      font-weight: 600;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 28px;
+      max-width: 1000px;
     }
     h2 {
-      font-size: 1.2em;
+      font-size: 1.1em;
+      font-weight: 600;
+      margin: 0 0 12px;
+      color: #ccc;
     }
     ul {
       list-style-type: none;
       padding-left: 0;
+      margin: 0;
     }
     li {
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
     a {
-      color: white;
+      color: #fff;
       text-decoration: none;
     }
     a:hover {
@@ -46,9 +52,16 @@
   <div class="container">
 
     <div class="column">
+      <h2>AI / GenAI</h2>
+      <ul>
+        <li><a href="agentic-ai-langgraph.html">Agentic AI — LangGraph</a></li>
+      </ul>
+    </div>
+
+    <div class="column">
       <h2>Azure Services</h2>
       <ul>
-        <li><a href="Azure ARC.html">Azure ARC</a></li>
+        <li><a href="Azure%20ARC.html">Azure ARC</a></li>
       </ul>
     </div>
 
@@ -57,7 +70,7 @@
       <ul>
         <li><a href="XDR.html">XDR</a></li>
         <li><a href="firewall-comparison.html">Azure Firewall</a></li>
-        <li><a href="Azure Sentinel.html">Azure Sentinel</a></li>
+        <li><a href="Azure%20Sentinel.html">Azure Sentinel</a></li>
       </ul>
     </div>
 
